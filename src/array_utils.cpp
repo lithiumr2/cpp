@@ -1,8 +1,6 @@
 #include "array_utils.h"
 
-#include <godot_cpp/classes/object.hpp>
-#include <godot_cpp/core/object.hpp>
-#include <godot_cpp/core/object_db.hpp>
+#include <godot_cpp/core/class_db.hpp>
 
 using namespace godot;
 
@@ -20,7 +18,7 @@ Array ArrayUtils::filter_valid_instances(const Array &p_array, bool p_include_no
 
 	if (p_array.is_typed()) {
 		result.set_typed(
-			p_array.get_typed_builtin(),
+			static_cast<uint32_t>(p_array.get_typed_builtin()),
 			p_array.get_typed_class_name(),
 			p_array.get_typed_script()
 		);
@@ -28,12 +26,12 @@ Array ArrayUtils::filter_valid_instances(const Array &p_array, bool p_include_no
 
 	const int64_t size = p_array.size();
 	result.resize(size);
+
 	int64_t write_idx = 0;
 
 	for (int64_t i = 0; i < size; ++i) {
 		const Variant item = p_array[i];
-		Object *obj = Object::cast_to<Object>(item);
-		const bool is_valid = (obj != nullptr) && (ObjectDB::get_instance(obj->get_instance_id()) != nullptr);
+		const bool is_valid = (item.get_validated_object() != nullptr);
 
 		if (is_valid) {
 			result[write_idx++] = item;
