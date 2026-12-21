@@ -6,5 +6,7 @@ reloadable = false
 
 [libraries]
 
-android.debug.arm32 = "./android/libtd-cpp-code.android.template_debug.arm32.so"
-android.release.arm32 = "./android/libtd-cpp-code.android.template_release.arm32.so"
+android.debug.arm32 = "res://bin/libtd-cpp-code.android.template_debug.arm32.so"
+android.release.arm32 = "res://bin/libtd-cpp-code.android.template_release.arm32.so"
+android.debug.arm64 = "res://bin/libtd-cpp-code.android.template_debug.arm64.so"
+android.release.arm64 = "res://bin/libtd-cpp-code.android.template_release.arm64.so"

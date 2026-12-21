@@ -1,4 +1,4 @@
-name: Build Android arm32
+name: Build Android (arm32 & arm64)
 
 on:
   workflow_dispatch:
@@ -12,6 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        arch: [arm32, arm64]
         target: [template_debug, template_release]
 
     steps:
@@ -47,21 +48,21 @@ jobs:
           path: |
             godot-cpp/bin
             .scons-cache
-          key: ${{ runner.os }}-android-arm32-${{ matrix.target }}-${{ steps.godot-cpp-rev.outputs.sha }}-ndk-r28b
+          key: ${{ runner.os }}-android-${{ matrix.arch }}-${{ matrix.target }}-${{ steps.godot-cpp-rev.outputs.sha }}-ndk-r28b
           restore-keys: |
-            ${{ runner.os }}-android-arm32-${{ matrix.target }}-
+            ${{ runner.os }}-android-${{ matrix.arch }}-${{ matrix.target }}-
 
-      - name: Build godot-cpp and td-cpp-code (Android arm32)
+      - name: Build godot-cpp and td-cpp-code (Android ${{ matrix.arch }} ${{ matrix.target }})
         env:
           SCONS_CACHE: ${{ github.workspace }}/.scons-cache
         run: |
-          scons platform=android arch=arm32 target=${{ matrix.target }} precision=single ndk_version=28.1.13356709 -j$(nproc)
+          scons platform=android arch=${{ matrix.arch }} target=${{ matrix.target }} precision=single ndk_version=28.1.13356709 -j$(nproc)
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: td-cpp-code-android-arm32-${{ matrix.target }}
+          name: td-cpp-code-android-${{ matrix.arch }}-${{ matrix.target }}
           if-no-files-found: error
           path: |
-            project/bin/android/*.arm32.so
+            project/bin/android/*.${{ matrix.arch }}.so
             project/bin/td-cpp-code.gdextension
