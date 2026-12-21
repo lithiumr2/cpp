@@ -1,0 +1,10 @@
+[configuration]
+
+entry_symbol = "td_cpp_code_library_init"
+compatibility_minimum = "4.8"
+reloadable = false
+
+[libraries]
+
+android.debug.arm32 = "./android/libtd-cpp-code.android.template_debug.arm32.so"
+android.release.arm32 = "./android/libtd-cpp-code.android.template_release.arm32.so"
