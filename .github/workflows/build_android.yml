@@ -1,0 +1,67 @@
+name: Build Android arm32
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [template_debug, template_release]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Get godot-cpp commit SHA
+        id: godot-cpp-rev
+        run: echo "sha=$(git -C godot-cpp rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Setup Android NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r28b
+          link-to-sdk: true
+
+      - name: Install SCons
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install scons==4.4.0
+          scons --version
+
+      - name: Cache godot-cpp/bin and SCons cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            godot-cpp/bin
+            .scons-cache
+          key: ${{ runner.os }}-android-arm32-${{ matrix.target }}-${{ steps.godot-cpp-rev.outputs.sha }}-ndk-r28b
+          restore-keys: |
+            ${{ runner.os }}-android-arm32-${{ matrix.target }}-
+
+      - name: Build godot-cpp and td-cpp-code (Android arm32)
+        env:
+          SCONS_CACHE: ${{ github.workspace }}/.scons-cache
+        run: |
+          scons platform=android arch=arm32 target=${{ matrix.target }} precision=single ndk_version=28.1.13356709 -j$(nproc)
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: td-cpp-code-android-arm32-${{ matrix.target }}
+          if-no-files-found: error
+          path: |
+            project/bin/android/*.arm32.so
+            project/bin/td-cpp-code.gdextension
